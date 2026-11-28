@@ -8,6 +8,14 @@ interface Env {
 // or asset, served straight from dist/ (404.html for unknown paths).
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    return (await handleDynamic(request)) ?? env.ASSETS.fetch(request)
+    const dynamic = await handleDynamic(request)
+    if (dynamic !== undefined) return dynamic
+    const response = await env.ASSETS.fetch(request)
+    // The same page URL answers markdown to `Accept: text/markdown`, so a
+    // shared cache must not hand this HTML to an agent.
+    if (!response.headers.get("Content-Type")?.includes("text/html")) return response
+    const withVary = new Response(response.body, response)
+    withVary.headers.append("Vary", "Accept")
+    return withVary
   }
 }

@@ -7,7 +7,8 @@ export class GithubError extends Schema.TaggedError<GithubError>()("GithubError"
 
 // Only the fields we read; Schema rejects anything else that's malformed.
 const ContributionsResponse = Schema.Struct({
-  data: Schema.optional(Schema.Struct({
+  // GitHub sends `data: null` with `errors` (rate limits, bad variables).
+  data: Schema.optional(Schema.NullOr(Schema.Struct({
     user: Schema.NullOr(Schema.Struct({
       contributionsCollection: Schema.Struct({
         contributionCalendar: Schema.Struct({
@@ -17,7 +18,7 @@ const ContributionsResponse = Schema.Struct({
         })
       })
     }))
-  })),
+  }))),
   errors: Schema.optional(Schema.Array(Schema.Struct({ message: Schema.String })))
 })
 

@@ -69,7 +69,6 @@ export const ThemeProvider = Html.component({
       "theme-shortcut",
       Stream.suspend(() => Stream.fromEventListener<KeyboardEvent>(document, "keydown")).pipe(
         Stream.filter((e) => (e.key === "d" || e.key === "D") && !e.metaKey && !e.ctrlKey && !e.altKey && !isTyping(e.target)),
-        Stream.tap((e) => Effect.sync(() => e.preventDefault())),
         Stream.map(() => ThemeMessage.PressedThemeKey())
       )
     )

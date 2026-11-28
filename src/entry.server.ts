@@ -15,8 +15,9 @@ const Pages = layerHttp(App, {
   status: (route) => (route._tag === "NotFound" || (route._tag === "Project" && getProject(route.params.projectId) === undefined) ? 404 : 200)
 })
 
-// In dev, the API and the agent markdown come from the same handler the
-// Cloudflare Worker uses in production.
+// In dev, the API and the agent markdown paths come from the same handler
+// the Cloudflare Worker uses in production. (`Accept: text/markdown` on a page
+// URL is answered only by the Worker, which runs before every request.)
 const dynamic = (request: HttpServerRequest.HttpServerRequest) =>
   Effect.promise(() =>
     handleDynamic(new Request(new URL(request.url, "http://localhost"), { headers: request.headers as Record<string, string> }))
@@ -29,7 +30,9 @@ const Dynamic = Layer.mergeAll(
   HttpRouter.add("GET", "/index.md", dynamic),
   HttpRouter.add("GET", "/about.md", dynamic),
   HttpRouter.add("GET", "/contact.md", dynamic),
-  HttpRouter.add("GET", "/privacy.md", dynamic)
+  HttpRouter.add("GET", "/privacy.md", dynamic),
+  // Static paths, so they win over the /projects/:projectId page route.
+  ...projects.map((project) => HttpRouter.add("GET", `/projects/${project.id}.md`, dynamic))
 )
 
 export default Layer.mergeAll(Pages, Dynamic)

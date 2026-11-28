@@ -5,12 +5,11 @@ import { Footer } from "../components/Footer.ts"
 import { Gallery } from "../components/Gallery.ts"
 import { ArrowLeft, Close } from "../components/icons.ts"
 import { PageColumn, SectionBlock, TextLink } from "../components/text.ts"
-import { getProject, type Project, projectImageProps } from "../data/projects.ts"
+import { COVER_SIZES, getProject, type Project, projectImageProps, smallestCopy } from "../data/projects.ts"
 import { SITE_URL } from "../data/site.ts"
 import { PreloadImage } from "../lib/preload.ts"
 import { pageHead } from "../lib/seo.ts"
 import { AppRoute } from "../routes.ts"
-import { COVER_SIZES } from "./HomePage.ts"
 import { NotFoundContent } from "./NotFoundPage.ts"
 
 const ProjectMessage = UiSchema.TaggedEnum({
@@ -127,15 +126,19 @@ export const ProjectPage = Html.component({
   }
 })
 
-const Cover = (h: H, project: Project, open: boolean) => {
+const coverAttrs = (project: Project) => {
   const image = projectImageProps(project)
-  const attrs = {
+  return {
     src: image.src!,
     srcset: image.srcSet,
     sizes: COVER_SIZES,
     width: image.width === undefined ? undefined : String(image.width),
     height: image.height === undefined ? undefined : String(image.height)
   }
+}
+
+const Cover = (h: H, project: Project, open: boolean) => {
+  const attrs = coverAttrs(project)
   return h.section.class("mt-8").children(
     h.div
       .style({ viewTransitionName: `project-image-${project.id}`, viewTransitionClass: "project-morph project-image" } as never)
@@ -153,7 +156,13 @@ const Cover = (h: H, project: Project, open: boolean) => {
               : h.img
                 .class("w-full rounded-lg border border-neutral-200 bg-cover dark:border-neutral-800")
                 .attrs({ ...attrs, alt: `${project.name} demo`, fetchpriority: "high" })
-                .style({ viewTransitionName: `cover-${project.id}`, viewTransitionClass: "image-morph" } as never)
+                // The copy the homepage card already loaded shows while the
+                // cover loads, so the morph never lands on an empty box.
+                .style({
+                  backgroundImage: `url("${smallestCopy(project)}")`,
+                  viewTransitionName: `cover-${project.id}`,
+                  viewTransitionClass: "image-morph"
+                } as never)
           )
       )
   )
@@ -161,8 +170,7 @@ const Cover = (h: H, project: Project, open: boolean) => {
 
 const CoverLightbox = (h: H, project: Project) => {
   const [width, height] = project.imageSize ?? [16, 9]
-  // The smaller copy the page already loaded shows while the full one arrives.
-  const placeholder = project.image!.replace(/\.webp$/, "-640.webp")
+  const pageCover = coverAttrs(project)
   return h.div
     .class("fixed inset-0 z-50 flex items-center justify-center")
     .attrs({ role: "dialog", "aria-modal": "true", "aria-label": `${project.name} demo`, "data-lightbox": "" })
@@ -171,16 +179,21 @@ const CoverLightbox = (h: H, project: Project) => {
         .class("absolute inset-0 bg-black/90 backdrop-blur-sm")
         .style({ viewTransitionName: "lightbox-backdrop" })
         .on("click", ProjectMessage.ClickedCloseCover()),
-      h.img
-        .class("relative max-h-[90vh] max-w-[90vw] rounded-lg bg-cover object-contain")
-        .attrs({ src: project.image!, alt: `${project.name} demo` })
+      // Sized up front, so the box is right before the full image arrives.
+      h.div
+        .class("relative overflow-hidden rounded-lg")
         .style({
           aspectRatio: `${width} / ${height}`,
           width: `min(90vw, 90vh * ${width / height})`,
-          backgroundImage: `url("${placeholder}")`,
           viewTransitionName: `cover-${project.id}`,
           viewTransitionClass: "image-morph"
-        } as never),
+        } as never)
+        .children(
+          // Same srcset and sizes as the page cover, so the browser reuses
+          // exactly the copy the page shows while the full image loads.
+          h.img.class("absolute inset-0 h-full w-full object-contain").attrs({ ...pageCover, alt: "" }),
+          h.img.class("relative h-full w-full object-contain").attrs({ src: project.image!, alt: `${project.name} demo` })
+        ),
       h.button
         .class("absolute top-4 right-4 rounded-full bg-white/10 p-2 text-white transition-colors hover:bg-white/20")
         .attrs({ type: "button", "aria-label": "Close viewer", autofocus: "" })
