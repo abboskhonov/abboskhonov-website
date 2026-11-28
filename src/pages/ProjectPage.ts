@@ -5,9 +5,8 @@ import { Footer } from "../components/Footer.ts"
 import { Gallery } from "../components/Gallery.ts"
 import { ArrowLeft, Close } from "../components/icons.ts"
 import { PageColumn, SectionBlock, TextLink } from "../components/text.ts"
-import { COVER_SIZES, getProject, type Project, projectImageProps, smallestCopy } from "../data/projects.ts"
+import { COVER_SIZES, getProject, type Project, projectImageProps } from "../data/projects.ts"
 import { SITE_URL } from "../data/site.ts"
-import { PreloadImage } from "../lib/preload.ts"
 import { pageHead } from "../lib/seo.ts"
 import { AppRoute } from "../routes.ts"
 import { NotFoundContent } from "./NotFoundPage.ts"
@@ -15,8 +14,7 @@ import { NotFoundContent } from "./NotFoundPage.ts"
 const ProjectMessage = UiSchema.TaggedEnum({
   ClickedCover: {},
   ClickedCloseCover: {},
-  PressedEscape: {},
-  HoveredCover: {}
+  PressedEscape: {}
 })
 type H = Html.H<typeof ProjectMessage.Type>
 
@@ -28,15 +26,9 @@ export const ProjectPage = Html.component({
 }).make({
   init: () => ({ coverOpen: false }),
   update: {
-    // The cover morphs between the page and the lightbox.
-    ClickedCover: ($) => $.evolve({ coverOpen: true }).viewTransition(["lightbox"]),
-    ClickedCloseCover: ($) => $.evolve({ coverOpen: false }).viewTransition(["lightbox"]),
-    PressedEscape: ($) => ($.model.coverOpen ? $.evolve({ coverOpen: false }).viewTransition(["lightbox"]) : $.model),
-    // Fetch the full-size cover before the lightbox needs it.
-    HoveredCover: ($) => {
-      const image = getProject($.props.projectId)?.image
-      return image === undefined ? $.model : $.run(PreloadImage.make({ src: image }))
-    }
+    ClickedCover: ($) => $.evolve({ coverOpen: true }),
+    ClickedCloseCover: ($) => $.evolve({ coverOpen: false }),
+    PressedEscape: ($) => $.evolve({ coverOpen: false })
   },
   subscriptions: ({ model }) =>
     model.coverOpen
@@ -90,19 +82,12 @@ export const ProjectPage = Html.component({
         .attr("href", AppRoute.print(AppRoute.Home()))
         .class("inline-flex items-center gap-1.5 transition-colors hover:text-neutral-900 dark:hover:text-neutral-200")
         .children(ArrowLeft(h), "back"),
-      // Same text as the homepage card, so the morph is a pure move.
       h.header.class("mt-10").children(
-        h.h1
-          .class("w-fit text-neutral-900 lowercase dark:text-neutral-200")
-          .style({ viewTransitionName: `project-title-${project.id}`, viewTransitionClass: "project-morph" } as never)
-          .children(project.name),
-        h.p
-          .class("w-fit lowercase")
-          .style({ viewTransitionName: `project-desc-${project.id}`, viewTransitionClass: "project-morph" } as never)
-          .children(project.tagline.replace(/\.$/, "")),
+        h.h1.class("text-neutral-900 lowercase dark:text-neutral-200").children(project.name),
+        h.p.class("lowercase").children(project.tagline.replace(/\.$/, "")),
         links.length > 0 && h.div.class("mt-4 flex flex-wrap gap-x-4 gap-y-1").children(links.map((l) => TextLink(h, l.href, l.label)))
       ),
-      project.image !== undefined && Cover(h, project, model.coverOpen),
+      project.image !== undefined && Cover(h, project),
       model.coverOpen && project.image !== undefined && CoverLightbox(h, project),
       h.p.class("mt-8 text-neutral-900 dark:text-neutral-200").children(project.description),
       SectionBlock(h, "stack", h.p.children(project.stack.join(" · "))),
@@ -137,36 +122,18 @@ const coverAttrs = (project: Project) => {
   }
 }
 
-const Cover = (h: H, project: Project, open: boolean) => {
-  const attrs = coverAttrs(project)
-  return h.section.class("mt-8").children(
-    h.div
-      .style({ viewTransitionName: `project-image-${project.id}`, viewTransitionClass: "project-morph project-image" } as never)
+const Cover = (h: H, project: Project) =>
+  h.section.class("mt-8").children(
+    h.button
+      .class("w-full cursor-zoom-in")
+      .attrs({ type: "button", "aria-label": `Open ${project.name} demo` })
+      .on("click", ProjectMessage.ClickedCover())
       .children(
-        h.button
-          .class("w-full cursor-zoom-in")
-          .attrs({ type: "button", "aria-label": `Open ${project.name} demo` })
-          .on("click", ProjectMessage.ClickedCover())
-          .on("mouseenter", ProjectMessage.HoveredCover())
-          .on("focus", ProjectMessage.HoveredCover())
-          .children(
-            // Only one element may hold the shared name at a time.
-            open
-              ? h.img.class("invisible w-full rounded-lg border").attrs({ ...attrs, alt: "" })
-              : h.img
-                .class("w-full rounded-lg border border-neutral-200 bg-cover dark:border-neutral-800")
-                .attrs({ ...attrs, alt: `${project.name} demo`, fetchpriority: "high" })
-                // The copy the homepage card already loaded shows while the
-                // cover loads, so the morph never lands on an empty box.
-                .style({
-                  backgroundImage: `url("${smallestCopy(project)}")`,
-                  viewTransitionName: `cover-${project.id}`,
-                  viewTransitionClass: "image-morph"
-                } as never)
-          )
+        h.img
+          .class("w-full rounded-lg border border-neutral-200 dark:border-neutral-800")
+          .attrs({ ...coverAttrs(project), alt: `${project.name} demo`, fetchpriority: "high" })
       )
   )
-}
 
 const CoverLightbox = (h: H, project: Project) => {
   const [width, height] = project.imageSize ?? [16, 9]
@@ -177,17 +144,11 @@ const CoverLightbox = (h: H, project: Project) => {
     .children(
       h.div
         .class("absolute inset-0 bg-black/90 backdrop-blur-sm")
-        .style({ viewTransitionName: "lightbox-backdrop" })
         .on("click", ProjectMessage.ClickedCloseCover()),
       // Sized up front, so the box is right before the full image arrives.
       h.div
         .class("relative overflow-hidden rounded-lg")
-        .style({
-          aspectRatio: `${width} / ${height}`,
-          width: `min(90vw, 90vh * ${width / height})`,
-          viewTransitionName: `cover-${project.id}`,
-          viewTransitionClass: "image-morph"
-        } as never)
+        .style({ aspectRatio: `${width} / ${height}`, width: `min(90vw, 90vh * ${width / height})` })
         .children(
           // Same srcset and sizes as the page cover, so the browser reuses
           // exactly the copy the page shows while the full image loads.

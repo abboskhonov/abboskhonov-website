@@ -1,33 +1,24 @@
-import { UiSchema } from "@effect/ui"
 import { Html } from "@effect/ui/html"
 import { Schema } from "effect"
 import { Activity, ActivityLoading } from "../components/Activity.ts"
 import { ChatButton } from "../components/ChatButton.ts"
 import { Footer } from "../components/Footer.ts"
 import { PageColumn, TextLink } from "../components/text.ts"
-import { coverSource, getProject, type Project, projectImageProps, projects } from "../data/projects.ts"
+import { type Project, projectImageProps, projects } from "../data/projects.ts"
 import { DESCRIPTION, socialLinks, timeline } from "../data/site.ts"
-import { PreloadImage } from "../lib/preload.ts"
 import { pageHead } from "../lib/seo.ts"
 import { AppRoute } from "../routes.ts"
 
-const HomeMessage = UiSchema.TaggedEnum({ HoveredProject: { projectId: Schema.String } })
-type H = Html.H<typeof HomeMessage.Type>
+type H = Html.H<never>
 
 const ProjectCard = (h: H, project: Project) => {
   const image = projectImageProps(project)
   return h.a
     .attr("href", AppRoute.print(AppRoute.Project({ params: { projectId: project.id } })))
     .class("group block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-neutral-500")
-    // Hovering starts loading the project page's cover early. App also waits
-    // for it before showing the page.
-    .on("mouseenter", HomeMessage.HoveredProject({ projectId: project.id }))
-    .on("focus", HomeMessage.HoveredProject({ projectId: project.id }))
     .children(
-      // Named elements morph into the project page's header and cover.
       h.div
         .class("aspect-[16/10] overflow-hidden rounded-lg border border-neutral-200 bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900")
-        .style({ viewTransitionName: `project-image-${project.id}`, viewTransitionClass: "project-morph project-image" } as never)
         .children(
           image.src !== undefined &&
             h.img.class("h-full w-full object-cover object-left-top transition-opacity group-hover:opacity-85").attrs({
@@ -42,31 +33,19 @@ const ProjectCard = (h: H, project: Project) => {
             })
         ),
       h.p.class("mt-2.5").children(
-        h.span
-          .class("text-neutral-900 lowercase dark:text-neutral-200")
-          .style({ viewTransitionName: `project-title-${project.id}`, viewTransitionClass: "project-morph" } as never)
-          .children(project.name)
+        h.span.class("text-neutral-900 lowercase dark:text-neutral-200").children(project.name)
       ),
-      h.p
-        .class("text-neutral-500 lowercase")
-        .style({ viewTransitionName: `project-desc-${project.id}`, viewTransitionClass: "project-morph" } as never)
-        .children(project.tagline.replace(/\.$/, ""))
+      h.p.class("text-neutral-500 lowercase").children(project.tagline.replace(/\.$/, ""))
     )
 }
 
 export const HomePage = Html.component({
   name: "HomePage",
   model: Schema.Null,
-  message: HomeMessage
+  message: Schema.Never
 }).make({
   init: () => null,
-  update: {
-    HoveredProject: ($, { projectId }) => {
-      const project = getProject(projectId)
-      const source = project === undefined ? undefined : coverSource(project)
-      return source?.src === undefined ? $.model : $.run(PreloadImage.make({ ...source, src: source.src }))
-    }
-  },
+  update: ($) => $.model,
   head: () =>
     pageHead({ title: "Abror Abboskhonov — Software Engineer", description: DESCRIPTION, path: "/", markdown: "/index.md" }),
   view: (h) =>

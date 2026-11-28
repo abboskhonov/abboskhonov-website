@@ -50,11 +50,10 @@ const viewerPrevious = GalleryDef.update(($) =>
 const viewerNext = GalleryDef.update(($) =>
   $.model.viewer === null ? $.model : $.evolve({ viewer: wrap($.model.viewer + 1, $.props.images.length) })
 )
-// Closing lands the carousel on the image the viewer showed, so it morphs
-// back into place.
+// Closing lands the carousel on the image the viewer showed.
 const closeViewer = GalleryDef.update(($) => {
   const index = $.model.viewer ?? $.model.active
-  return $.evolve({ viewer: null, active: index }).run(scrollTo(index, "instant")).viewTransition(["lightbox"])
+  return $.evolve({ viewer: null, active: index }).run(scrollTo(index, "instant"))
 })
 
 export const Gallery = GalleryDef.make({
@@ -64,8 +63,7 @@ export const Gallery = GalleryDef.make({
     ClickedPrevious: ($) => $.run(scrollTo(wrap($.model.active - 1, $.props.images.length))),
     ClickedNext: ($) => $.run(scrollTo(wrap($.model.active + 1, $.props.images.length))),
     ClickedDot: ($, { index }) => $.run(scrollTo(index)),
-    // Opening and closing morph the image between the page and the viewer.
-    ClickedImage: ($, { index }) => $.evolve({ viewer: index }).viewTransition(["lightbox"]),
+    ClickedImage: ($, { index }) => $.evolve({ viewer: index }),
     ClickedClose: ($) => $.combine(closeViewer),
     ClickedViewerPrevious: ($) => $.combine(viewerPrevious),
     ClickedViewerNext: ($) => $.combine(viewerNext),
@@ -104,14 +102,9 @@ export const Gallery = GalleryDef.make({
                 .attrs({ type: "button", "aria-label": `Open ${alt} ${i + 1}` })
                 .on("click", GalleryMessage.ClickedImage({ index: i }))
                 .children(
-                  // Only one element may hold the shared name: while the
-                  // viewer shows this image, a hidden copy keeps the layout.
-                  model.viewer === i
-                    ? h.img.class("invisible w-full rounded-lg border").attrs({ src, alt: "" })
-                    : h.img
-                      .class("w-full rounded-lg border border-neutral-200 object-cover transition-colors dark:border-neutral-800")
-                      .attrs({ src, alt: `${alt} ${i + 1}`, loading: i === 0 ? "eager" : "lazy" })
-                      .style({ viewTransitionName: `gallery-img-${i}`, viewTransitionClass: "image-morph" } as never)
+                  h.img
+                    .class("w-full rounded-lg border border-neutral-200 object-cover transition-colors dark:border-neutral-800")
+                    .attrs({ src, alt: `${alt} ${i + 1}`, loading: i === 0 ? "eager" : "lazy" })
                 )
             )
           )
@@ -155,7 +148,6 @@ const Viewer = (h: Html.H<GalleryMessage>, images: ReadonlyArray<string>, alt: s
       // closes, and clicks on the image or buttons never reach it.
       h.div
         .class("absolute inset-0 bg-black/90 backdrop-blur-sm")
-        .style({ viewTransitionName: "lightbox-backdrop" })
         .on("click", GalleryMessage.ClickedClose()),
       h.div.class("pointer-events-none relative w-full max-w-[90vw] overflow-hidden").children(
         h.div
@@ -164,12 +156,9 @@ const Viewer = (h: Html.H<GalleryMessage>, images: ReadonlyArray<string>, alt: s
           .children(
             images.map((src, i) =>
               h.div.key(src).class("flex w-full flex-shrink-0 items-center justify-center px-2").children(
-                i === index
-                  ? h.img
-                    .class("pointer-events-auto max-h-[85vh] max-w-full rounded-lg object-contain")
-                    .attrs({ src, alt: `${alt} ${i + 1}` })
-                    .style({ viewTransitionName: `gallery-img-${i}`, viewTransitionClass: "image-morph" } as never)
-                  : h.img.class("max-h-[85vh] max-w-full rounded-lg object-contain").attrs({ src, alt: `${alt} ${i + 1}` })
+                h.img
+                  .class(cn("max-h-[85vh] max-w-full rounded-lg object-contain", i === index && "pointer-events-auto"))
+                  .attrs({ src, alt: `${alt} ${i + 1}` })
               )
             )
           )

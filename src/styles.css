@@ -75,56 +75,6 @@
   display: none;
 }
 
-/* ---------------------------------------------------------------------------
-   View transitions (ported from the original site)
-   --------------------------------------------------------------------------- */
-:root {
-  --vt-ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --vt-move: 450ms;
-}
-
-/* Page crossfade between the grid and a project page. */
-html:active-view-transition-type(nav-forward, nav-back)::view-transition-old(root) {
-  animation: 140ms ease-in both vt-fade-out;
-}
-html:active-view-transition-type(nav-forward, nav-back)::view-transition-new(root) {
-  animation: 240ms ease-out 60ms both vt-fade-in;
-}
-
-/* Shared elements between the project grid and project pages. */
-::view-transition-group(.project-morph) {
-  animation-duration: var(--vt-move);
-  animation-timing-function: var(--vt-ease);
-}
-::view-transition-image-pair(.project-image) {
-  overflow: hidden;
-  border-radius: 0.5rem;
-}
-::view-transition-old(.project-image),
-::view-transition-new(.project-image) {
-  height: 100%;
-  object-fit: cover;
-  object-position: left top;
-}
-
-/* Image viewers: the image morphs between the page and the lightbox while
-   the backdrop fades on its own layer, below the image. */
-::view-transition-group(.image-morph) {
-  z-index: 1;
-  animation-duration: var(--vt-move);
-  animation-timing-function: var(--vt-ease);
-}
-::view-transition-new(lightbox-backdrop) {
-  animation: 300ms ease-out both vt-fade-in;
-}
-::view-transition-old(lightbox-backdrop) {
-  animation: 250ms ease-in both vt-fade-out;
-}
-:root:active-view-transition-type(lightbox)::view-transition-old(root),
-:root:active-view-transition-type(lightbox)::view-transition-new(root) {
-  animation: none;
-}
-
 /* Loading → loaded: content sharpens in from a slight blur. */
 @keyframes resolve-in {
   from {
@@ -132,22 +82,4 @@ html:active-view-transition-type(nav-forward, nav-back)::view-transition-new(roo
     filter: blur(2px);
   }
 }
-@keyframes vt-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes vt-fade-out {
-  to {
-    opacity: 0;
-  }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(*),
-  ::view-transition-new(*),
-  ::view-transition-group(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
-  }
-}

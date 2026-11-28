@@ -143,15 +143,3 @@ export function projectImageProps(project: Project) {
 
 // The project page shows the cover at up to 540px wide.
 export const COVER_SIZES = "(min-width: 580px) 540px, calc(100vw - 40px)"
-
-export const coverSource = (project: Project) => {
-  const image = projectImageProps(project)
-  return { src: image.src, srcSet: image.srcSet, sizes: COVER_SIZES }
-}
-
-// The smallest copy of a project image. The homepage card loads it on
-// screens up to 2x, so the project page can show it while a larger one loads.
-export const smallestCopy = (project: Project) =>
-  project.image !== undefined && project.imageSize !== undefined && project.imageSize[0] > 640
-    ? project.image.replace(/\.webp$/, "-640.webp")
-    : project.image
