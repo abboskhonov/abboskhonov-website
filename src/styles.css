@@ -1,16 +1,33 @@
 @import "tailwindcss";
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Geist, self-hosted at fixed URLs (public/fonts) so the <link rel=preload>
+   in index.html and these rules fetch the same file in dev and in the build:
+   the font is ready before first paint and text never shifts. Latin and
+   Latin Extended cover everything the site says. */
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/geist-latin-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Geist Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url(/fonts/geist-latin-ext-wght-normal.woff2) format("woff2-variations");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 /* Arial-family fallback sized to Geist's metrics, so text doesn't move when
    Geist finishes loading and swaps in. */
 @font-face {
   font-family: "Geist Fallback";
-  src: local("Arial"), local("ArialMT"), local("Liberation Sans"),
-    local("Helvetica");
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
   ascent-override: 95.9379%;
   descent-override: 28.1609%;
   line-gap-override: 0%;
@@ -18,132 +35,37 @@
 }
 
 :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --radius: 0.45rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+  --background: oklch(1 0 0);
+  --border: oklch(0.922 0 0);
 }
-
 .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.145 0 0);
+  --border: oklch(1 0 0 / 10%);
 }
 
 @theme inline {
-    --font-sans: 'Geist Variable', 'Geist Fallback', sans-serif;
-    --font-heading: 'Geist Variable', 'Geist Fallback', sans-serif;
-    --color-sidebar-ring: var(--sidebar-ring);
-    --color-sidebar-border: var(--sidebar-border);
-    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-    --color-sidebar-accent: var(--sidebar-accent);
-    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-    --color-sidebar-primary: var(--sidebar-primary);
-    --color-sidebar-foreground: var(--sidebar-foreground);
-    --color-sidebar: var(--sidebar);
-    --color-chart-5: var(--chart-5);
-    --color-chart-4: var(--chart-4);
-    --color-chart-3: var(--chart-3);
-    --color-chart-2: var(--chart-2);
-    --color-chart-1: var(--chart-1);
-    --color-ring: var(--ring);
-    --color-input: var(--input);
-    --color-border: var(--border);
-    --color-destructive: var(--destructive);
-    --color-accent-foreground: var(--accent-foreground);
-    --color-accent: var(--accent);
-    --color-muted-foreground: var(--muted-foreground);
-    --color-muted: var(--muted);
-    --color-secondary-foreground: var(--secondary-foreground);
-    --color-secondary: var(--secondary);
-    --color-primary-foreground: var(--primary-foreground);
-    --color-primary: var(--primary);
-    --color-popover-foreground: var(--popover-foreground);
-    --color-popover: var(--popover);
-    --color-card-foreground: var(--card-foreground);
-    --color-card: var(--card);
-    --color-foreground: var(--foreground);
-    --color-background: var(--background);
-    --radius-sm: calc(var(--radius) * 0.6);
-    --radius-md: calc(var(--radius) * 0.8);
-    --radius-lg: var(--radius);
-    --radius-xl: calc(var(--radius) * 1.4);
-    --radius-2xl: calc(var(--radius) * 1.8);
-    --radius-3xl: calc(var(--radius) * 2.2);
-    --radius-4xl: calc(var(--radius) * 2.6);
+  --font-sans: "Geist Variable", "Geist Fallback", sans-serif;
+  --color-background: var(--background);
+  --color-border: var(--border);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-    }
-  body {
-    @apply bg-background text-foreground;
-    }
-  button:not(:disabled), [role="button"]:not(:disabled) {
+    @apply border-border;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
     cursor: pointer;
-    }
+  }
   html {
     @apply font-sans;
     scrollbar-gutter: stable;
-    }
   }
+  /* An open lightbox stops the page behind it from scrolling. */
+  html:has([data-lightbox]) {
+    overflow: hidden;
+  }
+}
 
 .scrollbar-none {
   -ms-overflow-style: none;
@@ -153,15 +75,15 @@
   display: none;
 }
 
-/* View transitions */
+/* ---------------------------------------------------------------------------
+   View transitions (ported from the original site)
+   --------------------------------------------------------------------------- */
 :root {
   --vt-ease: cubic-bezier(0.32, 0.72, 0, 1);
   --vt-move: 450ms;
 }
 
-/* Page crossfade: the new page starts fading in before the old one is
-   gone, so the background never flashes through. Opacity only — blurring a
-   full-page snapshot drops frames. */
+/* Page crossfade between the grid and a project page. */
 html:active-view-transition-type(nav-forward, nav-back)::view-transition-old(root) {
   animation: 140ms ease-in both vt-fade-out;
 }
@@ -169,16 +91,11 @@ html:active-view-transition-type(nav-forward, nav-back)::view-transition-new(roo
   animation: 240ms ease-out 60ms both vt-fade-in;
 }
 
-/* Shared elements between the project grid and project pages. Old/new keep
-   the UA plus-lighter crossfade, which never dips in opacity. */
+/* Shared elements between the project grid and project pages. */
 ::view-transition-group(.project-morph) {
   animation-duration: var(--vt-move);
   animation-timing-function: var(--vt-ease);
 }
-
-/* The grid crops images to 16:10 from the top-left; the project page shows
-   them uncropped. Clip and anchor both snapshots the same way so the image
-   reveals instead of stretching. */
 ::view-transition-image-pair(.project-image) {
   overflow: hidden;
   border-radius: 0.5rem;
@@ -191,18 +108,21 @@ html:active-view-transition-type(nav-forward, nav-back)::view-transition-new(roo
 }
 
 /* Image viewers: the image morphs between the page and the lightbox while
-   the backdrop fades on its own layer. The image is lifted above the
-   backdrop, which on close would otherwise be painted on top of it. */
+   the backdrop fades on its own layer, below the image. */
 ::view-transition-group(.image-morph) {
   z-index: 1;
   animation-duration: var(--vt-move);
   animation-timing-function: var(--vt-ease);
 }
-::view-transition-new(.lightbox-backdrop) {
+::view-transition-new(lightbox-backdrop) {
   animation: 300ms ease-out both vt-fade-in;
 }
-::view-transition-old(.lightbox-backdrop) {
+::view-transition-old(lightbox-backdrop) {
   animation: 250ms ease-in both vt-fade-out;
+}
+:root:active-view-transition-type(lightbox)::view-transition-old(root),
+:root:active-view-transition-type(lightbox)::view-transition-new(root) {
+  animation: none;
 }
 
 /* Loading → loaded: content sharpens in from a slight blur. */
@@ -212,15 +132,17 @@ html:active-view-transition-type(nav-forward, nav-back)::view-transition-new(roo
     filter: blur(2px);
   }
 }
-
 @keyframes vt-fade-in {
-  from { opacity: 0; }
+  from {
+    opacity: 0;
+  }
 }
 @keyframes vt-fade-out {
-  to { opacity: 0; }
+  to {
+    opacity: 0;
+  }
 }
 
-/* Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*),
   ::view-transition-new(*),
