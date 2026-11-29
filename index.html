@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="author" content="Abror Abboskhonov" />
+    <meta name="robots" content="index, follow" />
+    <meta name="keywords" content="Abror Abboskhonov, abboskhonov, abror abboskhonov, abror abbosxonov, abror, abboskhonovv, software engineer, frontend developer, tashkent, uzbekistan" />
+    <meta property="og:site_name" content="Abror Abboskhonov" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@abboskhonovv" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM site index" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" type="image/png" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <!-- Before first paint: apply the saved theme so the page never flashes. -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme") || "dark";
+          document.documentElement.classList.toggle("dark", theme === "dark");
+          document.documentElement.style.colorScheme = theme;
+        } catch (_) {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        }
+      })();
+    </script>
+    <!-- The Allline chat widget loads once the page is idle, so it never
+         competes with the page. The chat link opens it (see ChatButton). -->
+    <script>
+      window.alllineSettings = {
+        organizationId: "019f9efb-1a94-7e72-b38c-76fb97ce9de5",
+        hideDefaultLauncher: true,
+        customLauncherSelector: "[data-allline-launcher]",
+      };
+      (function () {
+        function load() {
+          if (document.getElementById("allline-loader")) return;
+          var s = document.createElement("script");
+          s.id = "allline-loader";
+          s.src = "https://messenger.tryfinch.dev/loader.js";
+          s.async = true;
+          document.head.appendChild(s);
+        }
+        window.loadAllline = load;
+        function whenIdle() {
+          if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 4000 });
+          else setTimeout(load, 1500);
+        }
+        if (document.readyState === "complete") whenIdle();
+        else addEventListener("load", whenIdle, { once: true });
+      })();
+    </script>
+    <!-- Fetch Geist alongside the CSS instead of after it, so it's usually
+         ready before first paint and the fallback font never shows. -->
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Linked here, not imported from JS: the server-rendered page is styled
+         from the first paint, in dev as well as in the build. -->
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="module" src="/src/entry.client.ts"></script>
+  </head>
+  <body class="bg-background">
+    <div id="app"><!--app-html--></div>
+  </body>
+</html>
